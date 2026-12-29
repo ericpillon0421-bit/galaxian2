@@ -204,7 +204,7 @@
         <h1>Star<br><span>Patrol</span></h1>
         <p class="description" id="message">La flotte ennemie approche.<br>Prêt·e à défendre la galaxie ?</p>
         <button class="start" id="start">Jouer</button>
-        <p class="hint">Glisse pour piloter · Maintiens TIR</p>
+        <p class="hint">Glisse pour bouger · ↑↓ pour avancer/reculer · Maintiens TIR</p>
       </div>
     </section>
   </main>
@@ -243,8 +243,9 @@
       let formationDir = 1;
       let pointerDown = false;
       let pointerX = null;
+      let pointerY = null;
       let best = Number(localStorage.getItem("starPatrolBest") || 0);
-      const player = { x: 0, y: 0, targetX: 0, invulnerable: 0 };
+      const player = { x: 0, y: 0, targetX: 0, targetY: 0, invulnerable: 0 };
 
       pilotFaces.addEventListener("load", () => {
         pilotFacesReady = true;
@@ -261,6 +262,7 @@
         canvas.height = Math.round(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         player.y = height * .84;
+        player.targetY = player.y;
         player.x = player.x || width / 2;
         player.targetX = player.x;
         if (!stars.length) {
@@ -309,6 +311,8 @@
         explosions.length = 0;
         player.x = width / 2;
         player.targetX = player.x;
+        player.y = height * .84;
+        player.targetY = player.y;
         player.invulnerable = 0;
         scoreDisplay.textContent = "000000";
         waveDisplay.textContent = "01";
@@ -451,9 +455,15 @@
 
         if (keys.has("ArrowLeft") || keys.has("a")) player.targetX -= 300 * dt;
         if (keys.has("ArrowRight") || keys.has("d")) player.targetX += 300 * dt;
+        if (keys.has("arrowup") || keys.has("w")) player.targetY -= 280 * dt;
+        if (keys.has("arrowdown") || keys.has("s")) player.targetY += 280 * dt;
         if (pointerX !== null) player.targetX = pointerX;
+        if (pointerY !== null) player.targetY = pointerY;
         player.targetX = Math.max(20, Math.min(width - 20, player.targetX));
+        const minPlayerY = Math.min(Math.max(height * .42, 300), height - 70);
+        player.targetY = Math.max(minPlayerY, Math.min(height - 70, player.targetY));
         player.x += (player.targetX - player.x) * Math.min(1, dt * 13);
+        player.y += (player.targetY - player.y) * Math.min(1, dt * 13);
         player.invulnerable = Math.max(0, player.invulnerable - dt);
         shootTimer -= dt;
         if (keys.has(" ") || pointerDown) fire();
@@ -658,7 +668,7 @@
         if (pilotFacesReady) {
           const previousSmoothing = ctx.imageSmoothingEnabled;
           ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(pilotFaces, enemy.faceIndex * 64, 0, 64, 64, -22, -22, 44, 44);
+          ctx.drawImage(pilotFaces, enemy.faceIndex * 64, 0, 64, 64, -24, -24, 48, 48);
           ctx.imageSmoothingEnabled = previousSmoothing;
         } else {
           ctx.fillStyle = enemy.color;
@@ -667,6 +677,61 @@
           ctx.fillRect(3, -2, 7, 5);
           ctx.fillRect(-6, 5, 12, 3);
         }
+        ctx.restore();
+      }
+
+      function drawChartreuseMountains() {
+        ctx.save();
+        ctx.fillStyle = "#102138";
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        ctx.lineTo(0, height - 96);
+        ctx.lineTo(width * .09, height - 140);
+        ctx.lineTo(width * .16, height - 120);
+        ctx.lineTo(width * .27, height - 208);
+        ctx.lineTo(width * .34, height - 174);
+        ctx.lineTo(width * .43, height - 198);
+        ctx.lineTo(width * .53, height - 132);
+        ctx.lineTo(width * .62, height - 150);
+        ctx.lineTo(width * .72, height - 116);
+        ctx.lineTo(width * .82, height - 228);
+        ctx.lineTo(width * .89, height - 190);
+        ctx.lineTo(width, height - 148);
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#0b172b";
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        ctx.lineTo(0, height - 72);
+        ctx.lineTo(width * .14, height - 108);
+        ctx.lineTo(width * .25, height - 82);
+        ctx.lineTo(width * .38, height - 124);
+        ctx.lineTo(width * .51, height - 86);
+        ctx.lineTo(width * .66, height - 118);
+        ctx.lineTo(width * .78, height - 84);
+        ctx.lineTo(width * .91, height - 116);
+        ctx.lineTo(width, height - 88);
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(173, 220, 226, .22)";
+        ctx.beginPath();
+        ctx.moveTo(width * .27, height - 208);
+        ctx.lineTo(width * .31, height - 190);
+        ctx.lineTo(width * .285, height - 195);
+        ctx.lineTo(width * .27, height - 199);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(width * .82, height - 228);
+        ctx.lineTo(width * .86, height - 206);
+        ctx.lineTo(width * .835, height - 212);
+        ctx.lineTo(width * .82, height - 218);
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
       }
 
@@ -683,6 +748,7 @@
           ctx.fillRect(star.x, star.y, star.size, star.size);
         });
         ctx.globalAlpha = 1;
+        drawChartreuseMountains();
         enemies.forEach(drawEnemy);
         ctx.save();
         ctx.shadowBlur = 12;
@@ -742,6 +808,7 @@
       function setPointer(event) {
         const rect = canvas.getBoundingClientRect();
         pointerX = event.clientX - rect.left;
+        pointerY = event.clientY - rect.top;
       }
 
       canvas.addEventListener("pointerdown", event => {
@@ -754,8 +821,8 @@
       canvas.addEventListener("pointermove", event => {
         if (event.buttons || event.pointerType === "touch") setPointer(event);
       });
-      canvas.addEventListener("pointerup", () => { pointerDown = false; pointerX = null; });
-      canvas.addEventListener("pointercancel", () => { pointerDown = false; pointerX = null; });
+      canvas.addEventListener("pointerup", () => { pointerDown = false; pointerX = null; pointerY = null; });
+      canvas.addEventListener("pointercancel", () => { pointerDown = false; pointerX = null; pointerY = null; });
       fireButton.addEventListener("pointerdown", event => {
         event.preventDefault();
         pointerDown = true;
@@ -766,12 +833,17 @@
       );
       startButton.addEventListener("click", startGame);
       window.addEventListener("keydown", event => {
-        if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(event.key)) event.preventDefault();
         keys.add(event.key.toLowerCase());
         if (!running && (event.key === "Enter" || event.key === " ")) startGame();
       });
       window.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
-      window.addEventListener("blur", () => { keys.clear(); pointerDown = false; });
+      window.addEventListener("blur", () => {
+        keys.clear();
+        pointerDown = false;
+        pointerX = null;
+        pointerY = null;
+      });
       window.addEventListener("resize", resize);
       resize();
       draw();
