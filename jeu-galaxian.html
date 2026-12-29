@@ -424,6 +424,19 @@
           star.y += star.speed * dt;
           if (star.y > height) { star.y = 0; star.x = Math.random() * width; }
         }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= .985;
+          p.vy *= .985;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = explosions.length - 1; i >= 0; i--) {
+          explosions[i].life -= dt;
+          if (explosions[i].life <= 0) explosions.splice(i, 1);
+        }
         if (!running) return;
 
         if (keys.has("ArrowLeft") || keys.has("a")) player.targetX -= 300 * dt;
@@ -488,20 +501,6 @@
             }
           }
         }
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.vx *= .985;
-          p.vy *= .985;
-          p.life -= dt;
-          if (p.life <= 0) particles.splice(i, 1);
-        }
-        for (let i = explosions.length - 1; i >= 0; i--) {
-          explosions[i].life -= dt;
-          if (explosions[i].life <= 0) explosions.splice(i, 1);
-        }
-
         if (enemies.length === 0) {
           wave++;
           waveDisplay.textContent = String(wave).padStart(2, "0");
@@ -713,12 +712,12 @@
       }
 
       function loop(now) {
-        if (!running) return;
+        if (!running && explosions.length === 0 && particles.length === 0) return;
         const dt = Math.min((now - lastTime) / 1000, .04);
         lastTime = now;
         update(dt);
         draw();
-        if (running) requestAnimationFrame(loop);
+        if (running || explosions.length > 0 || particles.length > 0) requestAnimationFrame(loop);
       }
 
       function setPointer(event) {
