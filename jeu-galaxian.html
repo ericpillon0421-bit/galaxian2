@@ -226,7 +226,7 @@
       const enemies = [];
       const particles = [];
       const explosions = [];
-      const pilotFaces = new Image();
+      const pilotFaces = new Image();       const pilotCount = 12;
       let width = 0;
       let height = 0;
       let dpr = 1;
@@ -292,7 +292,7 @@
               phase: Math.random() * Math.PI * 2,
               color: ["#ff608a", "#b980ff", "#5de4ff"][row % 3],
               type: row % 3,
-              faceIndex: (row * cols + col) % 11,
+              faceIndex: (row * cols + col) % pilotCount,
               hp: row === 0 && wave > 2 ? 2 : 1
             });
           }
