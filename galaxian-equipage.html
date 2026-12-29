@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09091b">
+  <title>L’équipage — GALAXIAN BTS</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      background: #09091b;
+      color: #f3f5ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(103, 56, 167, .22), transparent 38%),
+        radial-gradient(ellipse at 50% 100%, rgba(18, 109, 145, .14), transparent 45%),
+        #09091b;
+    }
+
+    a { color: inherit; }
+
+    .page {
+      width: min(100%, 980px);
+      margin: 0 auto;
+      padding: max(24px, env(safe-area-inset-top)) 18px max(36px, env(safe-area-inset-bottom));
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #a4efff;
+      font: 700 11px/1.4 "Courier New", monospace;
+      letter-spacing: .12em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .back:hover { color: #ffe083; }
+
+    header {
+      padding: 30px 0 26px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #ffca77;
+      font: 800 10px/1.5 "Courier New", monospace;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: #ffe083;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(40px, 10vw, 64px);
+      font-style: italic;
+      letter-spacing: -.035em;
+      line-height: .95;
+      text-shadow: 0 3px #d55386, 0 7px #543a93, 0 12px 25px rgba(0,0,0,.7);
+      text-transform: uppercase;
+    }
+
+    .intro {
+      max-width: 620px;
+      margin: 20px auto 0;
+      color: #c1cbe0;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .squad { margin: 24px 0 38px; }
+
+    .squad-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(164, 239, 255, .22);
+    }
+
+    h2 {
+      margin: 0;
+      color: #a4efff;
+      font-size: clamp(19px, 5vw, 24px);
+      letter-spacing: .02em;
+    }
+
+    .count {
+      color: #8290b0;
+      font: 700 10px/1.5 "Courier New", monospace;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pilot {
+      min-width: 0;
+      padding: 12px 8px 13px;
+      border: 1px solid rgba(164, 239, 255, .15);
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(79, 91, 188, .17), transparent 56%),
+        rgba(13, 19, 42, .78);
+      text-align: center;
+      box-shadow: inset 0 0 20px rgba(63, 117, 207, .06);
+    }
+
+    .pilot canvas {
+      display: block;
+      width: min(100%, 140px);
+      aspect-ratio: 1;
+      margin: 0 auto 8px;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 0 9px rgba(111, 195, 255, .2));
+    }
+
+    .pilot h3 {
+      margin: 0;
+      color: #ffe4a0;
+      font: 800 11px/1.5 "Courier New", monospace;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .explanation {
+      display: grid;
+      gap: 14px;
+      margin: 34px 0;
+      padding: 18px;
+      border: 1px solid rgba(255, 202, 119, .23);
+      border-radius: 12px;
+      background: rgba(24, 19, 47, .7);
+    }
+
+    .explanation h2 { color: #ffca77; }
+    .explanation p { margin: 0; color: #c1cbe0; font-size: 14px; line-height: 1.7; }
+    .explanation strong { color: #fff0c9; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .control {
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(5, 12, 29, .72);
+      color: #aebbd7;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .control b {
+      display: block;
+      margin-bottom: 4px;
+      color: #a4efff;
+      font: 800 10px/1.4 "Courier New", monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .play {
+      width: min(100%, 360px);
+      min-height: 54px;
+      display: grid;
+      place-items: center;
+      margin: 28px auto 0;
+      padding: 14px 20px;
+      border: 1px solid #ffe083;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #ffce75, #f18b5d);
+      color: #21162b;
+      font: 900 12px/1.4 "Courier New", monospace;
+      letter-spacing: .13em;
+      text-decoration: none;
+      text-transform: uppercase;
+      box-shadow: 0 0 26px rgba(255, 167, 95, .2);
+    }
+
+    .play:hover { filter: brightness(1.1); }
+    .load-error { color: #ff9aab; text-align: center; }
+    [hidden] { display: none !important; }
+
+    @media (min-width: 640px) {
+      .page { padding-inline: 28px; }
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      .pilot { padding: 16px 12px; }
+      .explanation { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <a class="back" href="galaxian-accueil.html">← Retour à la couverture</a>
+    <header>
+      <p class="eyebrow">GALAXIAN BTS · briefing de mission</p>
+      <h1>L’équipage</h1>
+      <p class="intro">Voici les onze pilotes de l’escadrille. Leurs visages deviennent des vaisseaux pixelisés qui apparaissent dans les vagues ennemies.</p>
+    </header>
+
+    <section class="squad" aria-labelledby="women-title">
+      <div class="squad-heading">
+        <h2 id="women-title">Escadrille des filles</h2>
+        <span class="count">5 pilotes</span>
+      </div>
+      <div class="grid">
+        <article class="pilot"><canvas class="pilot-art" width="128" height="128" data-index="0" role="img" aria-label="Portrait pixelisé du pilote 1"></canvas><h3>Pilote 01</h3></article>
+        <article class="pilot"><canvas class="pilot-art" width="128" height="128" data-index="1" role="img" aria-label="Portrait pixelisé du pilote 2"></canvas><h3>Pilote 02</h3></article>
+        <article class="pilot"><canvas class="pilot-art" width="128" height="128" data-index="2" role="img" aria-label="Portrait pixelisé du pilote 3"></canvas><h3>Pilote 03</h3></article>
+        <article class="pilot"><canvas class="pilot-art" width="128" height="128" data-index="3" role="img" aria-label="Portrait pixelisé du pilote 4"></canvas><h3>Pilote 04</h3></article>
+        <article class="pilot"><canvas class="pilot-art" width="128" height="128" data-index="4" role="img" aria-label="Portrait pixelisé du pilote 5"></canvas><h3>Pilote 05</h3></article>
+      </div>
+    </section>
+
+    <section class="squad" aria-labelledby="men-title">
+      <div class="squad-heading">
+        <h2 id="men-title">Escadrille des garçons</h2>
+        <span class="count">6 pilotes</span>
+      </div>
+      <div class="grid">
+        <article class="pilot"><canvas class="pilot-art" width="128" height="128" data-index="5" role="img" aria-label="Portrait pixelisé du pilote 6"></canvas><h3>Pilote 06</h3></article>
+        <article class="pilot"><canvas class="pilot-art" width="128" height="128" data-index="6" role="img" aria-label="Portrait pixelisé du pilote 7"></canvas><h3>Pilote 07</h3></article>
+        <article class="pilot"><canvas class="pilot-art" width="128" height="128" data-index="7" role="img" aria-label="Portrait pixelisé du pilote 8"></canvas><h3>Pilote 08</h3></article>
+        <article class="pilot"><canvas class="pilot-art" width="128" height="128" data-index="8" role="img" aria-label="Portrait pixelisé du pilote 9"></canvas><h3>Pilote 09</h3></article>
+        <article class="pilot"><canvas class="pilot-art" width="128" height="128" data-index="9" role="img" aria-label="Portrait pixelisé du pilote 10"></canvas><h3>Pilote 10</h3></article>
+        <article class="pilot"><canvas class="pilot-art" width="128" height="128" data-index="10" role="img" aria-label="Portrait pixelisé du pilote 11"></canvas><h3>Pilote 11</h3></article>
+      </div>
+    </section>
+
+    <section class="explanation" aria-labelledby="rules-title">
+      <h2 id="rules-title">Comment jouer ?</h2>
+      <p><strong>Repère les visages dans la flotte et tire</strong> pour détruire les vaisseaux ennemis. Évite leurs tirs et protège tes trois vies. Chaque vaisseau détruit rapporte des points.</p>
+      <div class="controls">
+        <div class="control"><b>Déplacement</b>Glisse sur l’écran, ou utilise les flèches et les touches W, A, S, D.</div>
+        <div class="control"><b>Tir</b>Maintiens le bouton TIR ou la barre d’espace.</div>
+      </div>
+    </section>
+
+    <p class="load-error" id="portrait-error" role="alert" hidden>Les portraits n’ont pas pu être chargés. Recharge la page pour réessayer.</p>
+    <a class="play" href="jeu-galaxian.html">Lancer GALAXIAN BTS</a>
+  </main>
+  <script>
+    const atlas = new Image();
+    const portraitError = document.getElementById("portrait-error");
+    atlas.addEventListener("load", () => {
+      document.querySelectorAll(".pilot-art").forEach(canvas => {
+        const index = Number(canvas.dataset.index);
+        const context = canvas.getContext("2d");
+        context.imageSmoothingEnabled = false;
+        context.drawImage(atlas, index * 64, 0, 64, 64, 0, 0, canvas.width, canvas.height);
+      });
+    });
+    atlas.addEventListener("error", () => { portraitError.hidden = false; });
+    atlas.src = "enemy-pilots.png";
+  </script>
+</body>
+</html>
