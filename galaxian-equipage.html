@@ -127,7 +127,7 @@
       width: min(100%, 140px);
       aspect-ratio: 1;
       margin: 0 auto 8px;
-      image-rendering: pixelated;
+      image-rendering: auto;
       filter: drop-shadow(0 0 9px rgba(111, 195, 255, .2));
     }
 
@@ -265,7 +265,7 @@
       document.querySelectorAll(".pilot-art").forEach(canvas => {
         const index = Number(canvas.dataset.index);
         const context = canvas.getContext("2d");
-        context.imageSmoothingEnabled = false;
+        context.imageSmoothingEnabled = true; context.imageSmoothingQuality = "high";
         context.drawImage(atlas, index * 64, 0, 64, 64, 0, 0, canvas.width, canvas.height);
       });
     });
