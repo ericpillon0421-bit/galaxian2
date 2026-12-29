@@ -161,6 +161,30 @@
       letter-spacing: .08em;
     }
 
+    .game-switch {
+      position: absolute;
+      z-index: 3;
+      bottom: max(26px, env(safe-area-inset-bottom));
+      left: max(14px, env(safe-area-inset-left));
+      max-width: calc(100% - 110px);
+      padding: 11px 12px;
+      border: 1px solid rgba(115, 218, 255, .52);
+      border-radius: 999px;
+      background: rgba(7, 16, 31, .88);
+      color: #a9efff;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      touch-action: manipulation;
+    }
+
+    .game-switch:focus-visible {
+      outline: 3px solid #ffca77;
+      outline-offset: 3px;
+    }
+
     .fire {
       position: absolute;
       z-index: 1;
@@ -207,6 +231,7 @@
         <p class="hint">Glisse pour bouger · ↑↓ pour avancer/reculer · Maintiens TIR</p>
       </div>
     </section>
+    <a class="game-switch" href="galaxian-accueil.html">Changer de jeu</a>
   </main>
   <script>
     (() => {
@@ -226,7 +251,8 @@
       const enemies = [];
       const particles = [];
       const explosions = [];
-      const pilotFaces = new Image();       const pilotCount = 12;
+      const pilotFaces = new Image();
+      const pilotCount = 12;
       let width = 0;
       let height = 0;
       let dpr = 1;
