@@ -111,10 +111,10 @@
         0 5px 0 #d55386,
         0 8px 0 #793e9e,
         0 13px 22px rgba(0, 0, 0, .8),
-        0 0 32px rgba(255, 149, 100, .55);
+        0 0 32px rgba(255, 149, 100, .55); animation: logo-pulse 2.8s ease-in-out infinite; transform-origin: center;
     }
 
-    h1 span {
+    @keyframes logo-pulse { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.025); filter: brightness(1.14) drop-shadow(0 0 16px rgba(255, 196, 109, .72)); } } h1 span {
       display: block;
       margin-top: 13px;
       color: #a4efff;
@@ -197,7 +197,7 @@
         margin: 24px;
       }
     }
-  </style>
+  @media (prefers-reduced-motion: reduce) { h1 { animation: none; } } </style>
 </head>
 <body>
   <main class="cabinet">
@@ -205,9 +205,9 @@
     <div class="logo-wrap" aria-label="Galaxian BTS">
       <h1>Galaxian<span>BTS</span></h1>
     </div>
-    <p class="subtitle">Onze visages, une escadrille et toute une galaxie à défendre.<br>La mission commence ici.</p>
+    <p class="subtitle">Douze visages, une escadrille et toute une galaxie à défendre.<br>La mission commence ici.</p>
     <div class="stats" aria-label="Résumé de la mission">
-      <span><strong>11</strong>Pilotes</span>
+      <span><strong>12</strong>Pilotes</span>
       <span><strong>3</strong>Vies</span>
       <span><strong>∞</strong>Étoiles</span>
     </div>
