@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09091b">
+  <title>MEMORY BTS — Arcade</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      background: #09091b;
+      color: #f3f5ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(103, 56, 167, .22), transparent 38%),
+        radial-gradient(ellipse at 50% 100%, rgba(18, 109, 145, .14), transparent 45%),
+        #09091b;
+    }
+
+    button, a { font: inherit; }
+    a { color: inherit; }
+
+    .page {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+    }
+
+    .back {
+      display: inline-flex;
+      color: #a4efff;
+      font: 700 10px/1.5 "Courier New", monospace;
+      letter-spacing: .12em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    header {
+      padding: 18px 0 20px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #ffca77;
+      font: 800 10px/1.5 "Courier New", monospace;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: #ffe083;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(36px, 10vw, 58px);
+      font-style: italic;
+      letter-spacing: -.035em;
+      line-height: .95;
+      text-shadow: 0 3px #d55386, 0 7px #543a93, 0 12px 25px rgba(0,0,0,.7);
+      text-transform: uppercase;
+    }
+
+    h1 span { color: #a4efff; }
+
+    .intro {
+      margin: 12px auto 0;
+      color: #c1cbe0;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 auto 12px;
+    }
+
+    .stat {
+      padding: 9px 5px;
+      border: 1px solid rgba(164, 239, 255, .16);
+      border-radius: 8px;
+      background: rgba(13, 19, 42, .78);
+      text-align: center;
+    }
+
+    .stat span {
+      display: block;
+      margin-bottom: 3px;
+      color: #8290b0;
+      font: 700 9px/1.4 "Courier New", monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .stat strong {
+      color: #ffe4a0;
+      font: 900 17px/1.2 "Courier New", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .restart {
+      min-height: 40px;
+      padding: 9px 14px;
+      border: 1px solid rgba(164, 239, 255, .48);
+      border-radius: 5px;
+      background: rgba(12, 26, 53, .8);
+      color: #b7eeff;
+      font: 800 10px/1.3 "Courier New", monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .restart:disabled { opacity: .5; cursor: wait; }
+
+    .status {
+      min-height: 1.5em;
+      margin: 0;
+      color: #ffca77;
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .memory-card {
+      position: relative;
+      display: grid;
+      min-width: 0;
+      aspect-ratio: 1;
+      place-items: center;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid rgba(164, 239, 255, .3);
+      border-radius: 9px;
+      background:
+        radial-gradient(circle, rgba(103, 56, 167, .35), transparent 65%),
+        #101a36;
+      color: #ffe083;
+      box-shadow: inset 0 0 18px rgba(83, 208, 255, .08), 0 3px 12px rgba(0,0,0,.25);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+
+    .memory-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #ffe083;
+    }
+
+    .memory-card:focus-visible,
+    .restart:focus-visible,
+    .back:focus-visible {
+      outline: 3px solid #ffca77;
+      outline-offset: 3px;
+    }
+
+    .card-back {
+      font: italic 900 clamp(20px, 7vw, 34px)/1 Impact, sans-serif;
+      text-shadow: 0 0 18px rgba(164, 239, 255, .5);
+    }
+
+    .card-back span {
+      display: block;
+      margin-top: 5px;
+      color: #a4efff;
+      font: 800 9px/1 "Courier New", monospace;
+      letter-spacing: .18em;
+    }
+
+    .card-photo {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .memory-card.is-open .card-back { display: none; }
+    .memory-card.is-open .card-photo { display: block; }
+
+    .memory-card.is-matched {
+      border-color: #85edb5;
+      box-shadow: inset 0 0 0 2px rgba(133, 237, 181, .45), 0 0 16px rgba(133, 237, 181, .18);
+      cursor: default;
+    }
+
+    .error {
+      margin: 14px 0;
+      color: #ff9aab;
+      text-align: center;
+    }
+
+    [hidden] { display: none !important; }
+
+    @media (min-width: 560px) {
+      .page { padding-inline: 24px; }
+      .board { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+      .memory-card { border-radius: 11px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .memory-card { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <a class="back" href="index.html">← Choisir un jeu</a>
+    <header>
+      <p class="eyebrow">GALAXIAN BTS · défi mémoire</p>
+      <h1>MEMORY <span>BTS</span></h1>
+      <p class="intro">Retrouve les 12 paires de portraits. À toi de jouer !</p>
+    </header>
+
+    <section class="scoreboard" aria-label="Progression">
+      <div class="stat"><span>Temps</span><strong id="timer">00:00</strong></div>
+      <div class="stat"><span>Coups</span><strong id="attempts">0</strong></div>
+      <div class="stat"><span>Paires</span><strong id="pairs">0 / 12</strong></div>
+    </section>
+
+    <div class="toolbar">
+      <button class="restart" id="restart" type="button" disabled>Recommencer</button>
+      <p class="status" id="status" aria-live="polite">Préparation des cartes…</p>
+    </div>
+
+    <section class="board" id="board" aria-label="Plateau de memory" hidden></section>
+    <p class="error" id="portrait-error" role="alert" hidden>Les portraits n’ont pas pu être chargés. Recharge la page pour réessayer.</p>
+  </main>
+
+  <script>
+    (() => {
+      const names = ["Titia", "Carole", "Valérie", "Sandrine", "Christine", "Chantale", "Filou", "Yann", "Cédric", "Mika", "Christophe", "Éric"];
+      const atlas = new Image();
+      const board = document.getElementById("board");
+      const restartButton = document.getElementById("restart");
+      const timerDisplay = document.getElementById("timer");
+      const attemptsDisplay = document.getElementById("attempts");
+      const pairsDisplay = document.getElementById("pairs");
+      const status = document.getElementById("status");
+      const portraitError = document.getElementById("portrait-error");
+      let selected = [];
+      let matchedPairs = 0;
+      let attempts = 0;
+      let startedAt = null;
+      let timer = null;
+      let mismatchTimeout = null;
+      let locked = false;
+
+      function shuffle(cards) {
+        for (let i = cards.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [cards[i], cards[j]] = [cards[j], cards[i]];
+        }
+        return cards;
+      }
+
+      function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60).toString().padStart(2, "0");
+        const remainder = (seconds % 60).toString().padStart(2, "0");
+        return `${minutes}:${remainder}`;
+      }
+
+      function updateTimer() {
+        const seconds = startedAt === null ? 0 : Math.floor((Date.now() - startedAt) / 1000);
+        timerDisplay.textContent = formatTime(seconds);
+      }
+
+      function updateScoreboard() {
+        attemptsDisplay.textContent = String(attempts);
+        pairsDisplay.textContent = `${matchedPairs} / ${names.length}`;
+      }
+
+      function setCardOpen(button, open) {
+        const person = Number(button.dataset.person);
+        button.classList.toggle("is-open", open);
+        button.setAttribute("aria-pressed", String(open));
+        button.setAttribute("aria-label", open ? `Portrait de ${names[person]}` : "Carte cachée");
+      }
+
+      function finishTurn() {
+        const [first, second] = selected;
+        attempts++;
+        updateScoreboard();
+
+        if (first.dataset.person === second.dataset.person) {
+          matchedPairs++;
+          [first, second].forEach(button => {
+            button.classList.add("is-matched");
+            button.disabled = true;
+            button.setAttribute("aria-label", `Paire trouvée : ${names[Number(button.dataset.person)]}`);
+          });
+          selected = [];
+          updateScoreboard();
+          if (matchedPairs === names.length) {
+            updateTimer();
+            clearInterval(timer);
+            timer = null;
+            status.textContent = `Bravo ! Toutes les paires en ${timerDisplay.textContent} et ${attempts} coups.`;
+          } else {
+            status.textContent = "Paire trouvée ! Continue.";
+          }
+          return;
+        }
+
+        locked = true;
+        status.textContent = "Pas la même personne. Essaie encore.";
+        mismatchTimeout = window.setTimeout(() => {
+          [first, second].forEach(button => setCardOpen(button, false));
+          selected = [];
+          locked = false;
+          mismatchTimeout = null;
+        }, 850);
+      }
+
+      function flipCard(button) {
+        if (locked || button.disabled || button.classList.contains("is-open")) return;
+        if (startedAt === null) {
+          startedAt = Date.now();
+          timer = window.setInterval(updateTimer, 1000);
+        }
+        setCardOpen(button, true);
+        selected.push(button);
+        if (selected.length === 2) finishTurn();
+      }
+
+      function renderBoard() {
+        const deck = shuffle(names.flatMap((name, person) => [
+          { name, person },
+          { name, person }
+        ]));
+        board.replaceChildren();
+        deck.forEach(card => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "memory-card";
+          button.dataset.person = String(card.person);
+          button.setAttribute("aria-label", "Carte cachée");
+          button.setAttribute("aria-pressed", "false");
+
+          const back = document.createElement("span");
+          back.className = "card-back";
+          back.setAttribute("aria-hidden", "true");
+          back.append("✦");
+          const mark = document.createElement("span");
+          mark.textContent = "BTS";
+          back.append(mark);
+
+          const photo = document.createElement("canvas");
+          photo.className = "card-photo";
+          photo.width = 160;
+          photo.height = 160;
+          photo.setAttribute("aria-hidden", "true");
+          const context = photo.getContext("2d");
+          context.imageSmoothingEnabled = true;
+          context.imageSmoothingQuality = "high";
+          const sourceX = (card.person % 4) * 160;
+          const sourceY = Math.floor(card.person / 4) * 160;
+          context.drawImage(atlas, sourceX, sourceY, 160, 160, 0, 0, photo.width, photo.height);
+
+          button.append(back, photo);
+          button.addEventListener("click", () => flipCard(button));
+          board.append(button);
+        });
+        board.hidden = false;
+      }
+
+      function startNewGame() {
+        if (timer !== null) clearInterval(timer);
+        if (mismatchTimeout !== null) clearTimeout(mismatchTimeout);
+        selected = [];
+        matchedPairs = 0;
+        attempts = 0;
+        startedAt = null;
+        timer = null;
+        mismatchTimeout = null;
+        locked = false;
+        updateTimer();
+        updateScoreboard();
+        status.textContent = "Retourne deux cartes pour trouver une paire.";
+        renderBoard();
+      }
+
+      restartButton.addEventListener("click", startNewGame);
+      atlas.addEventListener("load", () => {
+        restartButton.disabled = false;
+        startNewGame();
+      });
+      atlas.addEventListener("error", () => {
+        restartButton.disabled = true;
+        board.hidden = true;
+        portraitError.hidden = false;
+        status.textContent = "Partie indisponible.";
+      });
+      atlas.src = "crew-portraits.png";
+    })();
+  </script>
+</body>
+</html>
