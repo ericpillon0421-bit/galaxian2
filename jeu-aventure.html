@@ -314,7 +314,7 @@
         { x: 2430, on: 9 }, { x: 2650, on: 10 }, { x: 2790, on: 11 },
         { x: 3040, on: 0 }, { x: 3170, on: 12 }
       ].map(item => ({ ...item, collected: false }));
-      const player = { x: 75, y: FLOOR_Y - PLAYER_HEIGHT, vx: 0, vy: 0, onGround: true };
+      const player = { x: 75, y: FLOOR_Y - PLAYER_HEIGHT, vx: 0, vy: 0, onGround: true, walkPhase: 0 };
       let portraitsReady = false;
       let running = false;
       let paused = false;
@@ -369,7 +369,7 @@
         ctx.save();
         ctx.translate(x, y);
         ctx.fillStyle = "#fff1cc";
-        roundedRect(size * .25, size * .48, size * .5, size * .48, size * .12);
+        roundedRect(size * .18, size * .43, size * .64, size * .54, size * .14);
         ctx.fill();
         ctx.fillStyle = "#e95863";
         ctx.beginPath();
@@ -386,20 +386,21 @@
         ctx.strokeStyle = "#fff3d4";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(size / 2, size * .69, size * .23, 0, Math.PI * 2);
+        ctx.arc(size / 2, size * .69, size * .32, 0, Math.PI * 2);
         ctx.stroke();
-        drawFace(7, size * .3, size * .49, size * .4);
+        drawFace(7, size * .19, size * .36, size * .62);
         ctx.restore();
       }
 
-      function drawMika(x, y) {
+      function drawMika(x, y, walkPhase) {
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(1.3, 1.3);
-        ctx.fillStyle = "#4a2d37";
-        roundedRect(3, 49, 18, 9, 4);
+        const stride = player.onGround && player.vx !== 0 ? Math.sin(walkPhase) * 7 : 0;
+        ctx.fillStyle = "#d95954";
+        roundedRect(0, 31 - stride * .35, 10, 14, 4);
         ctx.fill();
-        roundedRect(24, 49, 18, 9, 4);
+        roundedRect(34, 31 + stride * .35, 10, 14, 4);
         ctx.fill();
         ctx.fillStyle = "#4a8fdb";
         roundedRect(6, 27, 32, 27, 8);
@@ -407,20 +408,20 @@
         ctx.fillStyle = "#ffe083";
         ctx.fillRect(13, 31, 5, 5);
         ctx.fillRect(27, 31, 5, 5);
+        ctx.fillStyle = "#4a2d37";
+        roundedRect(3 + stride * .35, 49 + stride, 18, 9, 4);
+        ctx.fill();
+        roundedRect(24 - stride * .35, 49 - stride, 18, 9, 4);
+        ctx.fill();
+        drawFace(9, 1, 7, 42);
         ctx.fillStyle = "#d95954";
-        roundedRect(3, 17, 36, 10, 4);
+        roundedRect(3, 12, 36, 7, 4);
         ctx.fill();
         ctx.fillStyle = "#b93f48";
-        roundedRect(8, 2, 29, 15, 7);
+        roundedRect(8, 2, 29, 12, 7);
         ctx.fill();
         ctx.fillStyle = "#ffe083";
         ctx.fillRect(20, 7, 6, 4);
-        ctx.strokeStyle = "#704044";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(22, 38, 15, Math.PI, 0);
-        ctx.stroke();
-        drawFace(9, 8, 9, 28);
         ctx.restore();
       }
 
@@ -503,7 +504,7 @@
           const x = item.x - cameraX;
           if (x < -55 || x > VIEW_WIDTH + 10) return;
           const bounce = Math.sin(performance.now() / 240 + item.x) * 3;
-          drawMushroom(x, surface - 45 + bounce, 42);
+          drawMushroom(x - 29, surface - 57 + bounce, 58);
         });
       }
 
@@ -531,7 +532,7 @@
         drawPlatforms();
         drawItems();
         drawFinish();
-        drawMika(player.x - cameraX, player.y);
+        drawMika(player.x - cameraX, player.y, player.walkPhase);
       }
 
       function updateHud() {
@@ -600,6 +601,7 @@
         const left = keys.has("ArrowLeft") || keys.has("a") || keys.has("A") || touchActions.has("left");
         const right = keys.has("ArrowRight") || keys.has("d") || keys.has("D") || touchActions.has("right");
         player.vx = (right ? 245 : 0) - (left ? 245 : 0);
+        if (player.onGround && player.vx !== 0) player.walkPhase += delta * 13;
         player.x = Math.max(0, Math.min(WORLD_WIDTH - PLAYER_WIDTH, player.x + player.vx * delta));
 
         const previousBottom = player.y + PLAYER_HEIGHT;
@@ -639,7 +641,7 @@
         mushrooms.forEach(item => {
           if (item.collected) return;
           const surface = item.on === 0 ? FLOOR_Y : platforms[item.on - 1].y;
-          if (overlaps(playerBox, { x: item.x + 5, y: surface - 43, w: 34, h: 42 })) {
+          if (overlaps(playerBox, { x: item.x - 24, y: surface - 56, w: 48, h: 54 })) {
             item.collected = true;
             score += 100;
             updateHud();
