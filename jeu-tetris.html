@@ -107,7 +107,7 @@
       display: block;
       width: 100%;
       height: auto;
-      aspect-ratio: 1 / 2;
+      aspect-ratio: 10 / 17;
       touch-action: none;
     }
 
@@ -251,7 +251,7 @@
 
     <div class="game-layout">
       <div class="board-wrap">
-        <canvas id="board" width="300" height="600" role="img" aria-label="Plateau de TETRIS BTS"></canvas>
+        <canvas id="board" width="300" height="510" role="img" aria-label="Plateau de TETRIS BTS"></canvas>
         <section class="overlay" id="overlay" aria-live="polite">
           <div>
             <h2 id="overlay-title">Prêt·e à jouer ?</h2>
@@ -286,7 +286,7 @@
   <script>
     (() => {
       const columns = 10;
-      const rows = 20;
+      const rows = 17;
       const cell = 30;
       const colors = {
         I: "#5de4ff",
