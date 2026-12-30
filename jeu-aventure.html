@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17233b">
+  <title>AVENTURE BTS — Mika & Yann</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      background: #10172b;
+      color: #f3f5ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(91, 135, 224, .2), transparent 42%),
+        #10172b;
+    }
+
+    button, a { font: inherit; }
+    a { color: inherit; }
+
+    .page {
+      width: min(100%, 560px);
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: max(16px, env(safe-area-inset-top)) 14px max(1cm, env(safe-area-inset-bottom));
+    }
+
+    .back {
+      display: inline-flex;
+      min-height: 34px;
+      align-items: center;
+      color: #b7eeff;
+      font: 700 10px/1.5 "Courier New", monospace;
+      letter-spacing: .12em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .back:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #ffe083;
+      outline-offset: 3px;
+    }
+
+    header {
+      margin: 5px 0 12px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: #ffe083;
+      font: 800 9px/1.5 "Courier New", monospace;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: #a4efff;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(32px, 9vw, 46px);
+      font-style: italic;
+      letter-spacing: -.035em;
+      line-height: .96;
+      text-shadow: 0 3px #4c6ec3, 0 6px 16px rgba(0,0,0,.7);
+      text-transform: uppercase;
+    }
+
+    .intro {
+      margin: 7px 0 0;
+      color: #c1cbe0;
+      font-size: 12px;
+    }
+
+    .board-wrap {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid rgba(164, 239, 255, .46);
+      border-radius: 14px;
+      background: #83d8f6;
+      box-shadow: 0 10px 36px rgba(0,0,0,.35), 0 0 26px rgba(91, 202, 255, .13);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: clamp(270px, 48svh, 380px);
+      touch-action: none;
+    }
+
+    .hud {
+      position: absolute;
+      z-index: 1;
+      inset: 9px 10px auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      font: 800 10px/1.4 "Courier New", monospace;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 6px rgba(13, 30, 55, .8);
+    }
+
+    .hud span {
+      padding: 6px 8px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 7px;
+      background: rgba(14, 30, 60, .58);
+    }
+
+    .overlay {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: rgba(12, 24, 48, .68);
+      text-align: center;
+    }
+
+    .overlay[hidden] { display: none; }
+
+    .overlay-card {
+      width: min(100%, 300px);
+      padding: 18px 16px;
+      border: 1px solid rgba(255, 224, 131, .6);
+      border-radius: 14px;
+      background: rgba(17, 26, 48, .94);
+      box-shadow: 0 12px 38px rgba(0,0,0,.35);
+    }
+
+    .overlay h2 {
+      margin: 0;
+      color: #ffe083;
+      font-size: 23px;
+    }
+
+    .overlay p {
+      margin: 8px 0 14px;
+      color: #d3d9eb;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .action, .control {
+      border: 1px solid rgba(164, 239, 255, .45);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #273d66, #182744);
+      color: #eaf8ff;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .action {
+      min-height: 40px;
+      padding: 9px 16px;
+    }
+
+    .action.primary {
+      border-color: #ffe083;
+      background: linear-gradient(180deg, #ffdb83, #f3a75d);
+      color: #251b2c;
+    }
+
+    .control:active, .action:active { transform: translateY(1px); filter: brightness(1.2); }
+
+    .touch-controls {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .control {
+      min-height: 58px;
+      font-size: 21px;
+    }
+
+    .control.jump {
+      color: #ffe083;
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 9px;
+    }
+
+    .toolbar .action { min-width: 120px; }
+
+    .hint, .portrait-error {
+      margin: 8px 0 0;
+      color: #99a8c9;
+      font-size: 10px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .portrait-error { color: #ff9aab; }
+
+    @media (max-height: 620px) {
+      header { margin-top: 0; margin-bottom: 7px; }
+      .intro { display: none; }
+      canvas { height: 44svh; min-height: 220px; }
+      .control { min-height: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <a class="back" href="galaxian-accueil.html">← Changer de jeu</a>
+    <header>
+      <p class="eyebrow">BTS Vintage Games · aventure</p>
+      <h1>MIKA &amp; YANN</h1>
+      <p class="intro">Saute, explore et récupère les champignons de Yann !</p>
+    </header>
+
+    <div class="board-wrap">
+      <canvas id="game" width="900" height="700" role="img" aria-label="Jeu de plateforme Mika et Yann"></canvas>
+      <div class="hud" aria-live="polite">
+        <span>Champignons <b id="score">0</b></span>
+        <span>Vies <b id="lives">3</b></span>
+      </div>
+      <section class="overlay" id="overlay" aria-live="polite">
+        <div class="overlay-card">
+          <h2 id="overlay-title">Mika à l’aventure</h2>
+          <p id="overlay-message">Saute de plateforme en plateforme et retrouve les champignons de Yann jusqu’au drapeau !</p>
+          <button class="action primary" id="start" type="button">Jouer</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="touch-controls" aria-label="Commandes tactiles">
+      <button class="control" type="button" data-action="left" aria-label="Aller à gauche">←</button>
+      <button class="control jump" type="button" data-action="jump" aria-label="Sauter">SAUTER</button>
+      <button class="control" type="button" data-action="right" aria-label="Aller à droite">→</button>
+    </div>
+    <div class="toolbar">
+      <button class="action" id="pause" type="button" disabled>Pause</button>
+      <button class="action" id="restart" type="button">Recommencer</button>
+    </div>
+    <p class="hint">Clavier : ← → ou A / D pour bouger · Espace, ↑ ou W pour sauter</p>
+    <p class="portrait-error" id="portrait-error" role="alert" hidden>Les portraits n’ont pas pu être chargés. Recharge la page pour réessayer.</p>
+  </main>
+
+  <script>
+    (() => {
+      const VIEW_WIDTH = 700;
+      const VIEW_HEIGHT = 700;
+      const WORLD_WIDTH = 3600;
+      const FLOOR_Y = 620;
+      const PLAYER_WIDTH = 58;
+      const PLAYER_HEIGHT = 76;
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const atlas = new Image();
+      const overlay = document.getElementById("overlay");
+      const overlayTitle = document.getElementById("overlay-title");
+      const overlayMessage = document.getElementById("overlay-message");
+      const startButton = document.getElementById("start");
+      const pauseButton = document.getElementById("pause");
+      const scoreDisplay = document.getElementById("score");
+      const livesDisplay = document.getElementById("lives");
+      const portraitError = document.getElementById("portrait-error");
+      const keys = new Set();
+      const touchActions = new Set();
+      const ground = [
+        { x: 0, w: 570 },
+        { x: 710, w: 650 },
+        { x: 1510, w: 570 },
+        { x: 2240, w: 570 },
+        { x: 2960, w: 640 }
+      ];
+      const platforms = [
+        { x: 250, y: 505, w: 150, h: 22 },
+        { x: 450, y: 430, w: 130, h: 22 },
+        { x: 820, y: 500, w: 155, h: 22 },
+        { x: 1050, y: 420, w: 145, h: 22 },
+        { x: 1240, y: 510, w: 115, h: 22 },
+        { x: 1640, y: 470, w: 150, h: 22 },
+        { x: 1850, y: 395, w: 150, h: 22 },
+        { x: 1980, y: 510, w: 100, h: 22 },
+        { x: 2370, y: 485, w: 145, h: 22 },
+        { x: 2590, y: 410, w: 155, h: 22 },
+        { x: 2760, y: 505, w: 100, h: 22 },
+        { x: 3110, y: 470, w: 155, h: 22 }
+      ];
+      const mushrooms = [
+        { x: 190, on: 0 }, { x: 300, on: 1 }, { x: 505, on: 2 },
+        { x: 780, on: 0 }, { x: 870, on: 3 }, { x: 1130, on: 4 },
+        { x: 1280, on: 0 }, { x: 1570, on: 0 }, { x: 1690, on: 6 },
+        { x: 1900, on: 7 }, { x: 2030, on: 0 }, { x: 2310, on: 0 },
+        { x: 2430, on: 9 }, { x: 2650, on: 10 }, { x: 2790, on: 11 },
+        { x: 3040, on: 0 }, { x: 3170, on: 12 }
+      ].map(item => ({ ...item, collected: false }));
+      const player = { x: 75, y: FLOOR_Y - PLAYER_HEIGHT, vx: 0, vy: 0, onGround: true };
+      let portraitsReady = false;
+      let running = false;
+      let paused = false;
+      let won = false;
+      let lives = 3;
+      let score = 0;
+      let cameraX = 0;
+      let jumpQueued = false;
+      let lastTime = 0;
+      let frameId = 0;
+
+      function fitCanvas() {
+        const bounds = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(bounds.width * dpr));
+        canvas.height = Math.max(1, Math.round(bounds.height * dpr));
+        ctx.setTransform(canvas.width / VIEW_WIDTH, 0, 0, canvas.height / VIEW_HEIGHT, 0, 0);
+        draw();
+      }
+
+      function roundedRect(x, y, width, height, radius) {
+        const corner = Math.min(radius, width / 2, height / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + corner, y);
+        ctx.arcTo(x + width, y, x + width, y + height, corner);
+        ctx.arcTo(x + width, y + height, x, y + height, corner);
+        ctx.arcTo(x, y + height, x, y, corner);
+        ctx.arcTo(x, y, x + width, y, corner);
+        ctx.closePath();
+      }
+
+      function drawFace(index, x, y, size) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+        ctx.clip();
+        if (portraitsReady) {
+          ctx.drawImage(atlas, (index % 4) * 160, Math.floor(index / 4) * 160, 160, 160, x, y, size, size);
+        } else {
+          ctx.fillStyle = index === 9 ? "#ffd9bc" : "#f2c99e";
+          ctx.fillRect(x, y, size, size);
+          ctx.fillStyle = "#29334c";
+          ctx.font = `bold ${size * .55}px Arial`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(index === 9 ? "M" : "Y", x + size / 2, y + size / 2);
+        }
+        ctx.restore();
+      }
+
+      function drawMushroom(x, y, size) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = "#fff1cc";
+        roundedRect(size * .25, size * .48, size * .5, size * .48, size * .12);
+        ctx.fill();
+        ctx.fillStyle = "#e95863";
+        ctx.beginPath();
+        ctx.ellipse(size / 2, size * .34, size * .5, size * .34, 0, Math.PI, 0);
+        ctx.lineTo(size, size * .38);
+        ctx.lineTo(0, size * .38);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#fff3d4";
+        ctx.beginPath();
+        ctx.arc(size * .25, size * .2, size * .09, 0, Math.PI * 2);
+        ctx.arc(size * .72, size * .22, size * .08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fff3d4";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(size / 2, size * .69, size * .23, 0, Math.PI * 2);
+        ctx.stroke();
+        drawFace(7, size * .3, size * .49, size * .4);
+        ctx.restore();
+      }
+
+      function drawMika(x, y) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(1.3, 1.3);
+        ctx.fillStyle = "#4a2d37";
+        roundedRect(3, 49, 18, 9, 4);
+        ctx.fill();
+        roundedRect(24, 49, 18, 9, 4);
+        ctx.fill();
+        ctx.fillStyle = "#4a8fdb";
+        roundedRect(6, 27, 32, 27, 8);
+        ctx.fill();
+        ctx.fillStyle = "#ffe083";
+        ctx.fillRect(13, 31, 5, 5);
+        ctx.fillRect(27, 31, 5, 5);
+        ctx.fillStyle = "#d95954";
+        roundedRect(3, 17, 36, 10, 4);
+        ctx.fill();
+        ctx.fillStyle = "#b93f48";
+        roundedRect(8, 2, 29, 15, 7);
+        ctx.fill();
+        ctx.fillStyle = "#ffe083";
+        ctx.fillRect(20, 7, 6, 4);
+        ctx.strokeStyle = "#704044";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(22, 38, 15, Math.PI, 0);
+        ctx.stroke();
+        drawFace(9, 8, 9, 28);
+        ctx.restore();
+      }
+
+      function drawBackground() {
+        const sky = ctx.createLinearGradient(0, 0, 0, VIEW_HEIGHT);
+        sky.addColorStop(0, "#83d8f6");
+        sky.addColorStop(.68, "#c3eff4");
+        sky.addColorStop(1, "#ffe4a8");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+        ctx.fillStyle = "rgba(255,255,255,.5)";
+        for (let i = 0; i < 5; i++) {
+          const x = ((i * 225 - cameraX * .22) % (VIEW_WIDTH + 150) + VIEW_WIDTH + 150) % (VIEW_WIDTH + 150) - 70;
+          const y = 105 + (i % 3) * 60;
+          ctx.beginPath();
+          ctx.arc(x, y, 24, 0, Math.PI * 2);
+          ctx.arc(x + 27, y + 3, 31, 0, Math.PI * 2);
+          ctx.arc(x + 58, y + 7, 20, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#91d78c";
+        for (let i = -1; i < 5; i++) {
+          const x = i * 260 - (cameraX * .36 % 260);
+          ctx.beginPath();
+          ctx.ellipse(x + 90, FLOOR_Y + 18, 150, 100, 0, Math.PI, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawGround() {
+        for (const section of ground) {
+          const x = section.x - cameraX;
+          if (x + section.w < 0 || x > VIEW_WIDTH) continue;
+          ctx.fillStyle = "#75bd5b";
+          ctx.fillRect(x, FLOOR_Y, section.w, 12);
+          ctx.fillStyle = "#b67a46";
+          ctx.fillRect(x, FLOOR_Y + 12, section.w, VIEW_HEIGHT - FLOOR_Y);
+          ctx.strokeStyle = "rgba(94,57,45,.28)";
+          ctx.lineWidth = 2;
+          for (let tileX = Math.ceil(x / 54) * 54; tileX < x + section.w; tileX += 54) {
+            ctx.beginPath();
+            ctx.moveTo(tileX, FLOOR_Y + 12);
+            ctx.lineTo(tileX, VIEW_HEIGHT);
+            ctx.stroke();
+          }
+          for (let y = FLOOR_Y + 40; y < VIEW_HEIGHT; y += 38) {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + section.w, y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      function drawPlatforms() {
+        for (const platform of platforms) {
+          const x = platform.x - cameraX;
+          if (x + platform.w < 0 || x > VIEW_WIDTH) continue;
+          ctx.fillStyle = "#e7a859";
+          roundedRect(x, platform.y, platform.w, platform.h, 6);
+          ctx.fill();
+          ctx.fillStyle = "#f4cf77";
+          roundedRect(x, platform.y, platform.w, 7, 4);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(116,73,48,.45)";
+          ctx.lineWidth = 2;
+          for (let tileX = x + 36; tileX < x + platform.w; tileX += 42) {
+            ctx.beginPath();
+            ctx.moveTo(tileX, platform.y + 8);
+            ctx.lineTo(tileX, platform.y + platform.h);
+            ctx.stroke();
+          }
+        }
+      }
+
+      function drawItems() {
+        mushrooms.forEach(item => {
+          if (item.collected) return;
+          const surface = item.on === 0 ? FLOOR_Y : platforms[item.on - 1].y;
+          const x = item.x - cameraX;
+          if (x < -55 || x > VIEW_WIDTH + 10) return;
+          const bounce = Math.sin(performance.now() / 240 + item.x) * 3;
+          drawMushroom(x, surface - 45 + bounce, 42);
+        });
+      }
+
+      function drawFinish() {
+        const x = WORLD_WIDTH - 100 - cameraX;
+        ctx.fillStyle = "#fff5d5";
+        ctx.fillRect(x, FLOOR_Y - 170, 6, 170);
+        ctx.fillStyle = "#f36a75";
+        ctx.beginPath();
+        ctx.moveTo(x + 6, FLOOR_Y - 168);
+        ctx.lineTo(x + 72, FLOOR_Y - 145);
+        ctx.lineTo(x + 6, FLOOR_Y - 122);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#f4cf77";
+        ctx.beginPath();
+        ctx.ellipse(x + 3, FLOOR_Y, 27, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function draw() {
+        ctx.setTransform(canvas.width / VIEW_WIDTH, 0, 0, canvas.height / VIEW_HEIGHT, 0, 0);
+        drawBackground();
+        drawGround();
+        drawPlatforms();
+        drawItems();
+        drawFinish();
+        drawMika(player.x - cameraX, player.y);
+      }
+
+      function updateHud() {
+        scoreDisplay.textContent = String(score);
+        livesDisplay.textContent = String(lives);
+      }
+
+      function resetGame() {
+        mushrooms.forEach(item => { item.collected = false; });
+        player.x = 75;
+        player.y = FLOOR_Y - PLAYER_HEIGHT;
+        player.vx = 0;
+        player.vy = 0;
+        player.onGround = true;
+        cameraX = 0;
+        score = 0;
+        lives = 3;
+        paused = false;
+        won = false;
+        updateHud();
+        overlayTitle.textContent = "Mika à l’aventure";
+        overlayMessage.textContent = "Saute de plateforme en plateforme et retrouve les champignons de Yann jusqu’au drapeau !";
+        startButton.textContent = "Jouer";
+        overlay.hidden = false;
+        pauseButton.disabled = true;
+        pauseButton.textContent = "Pause";
+        running = false;
+        cancelAnimationFrame(frameId);
+        draw();
+      }
+
+      function finishGame(success) {
+        running = false;
+        won = success;
+        pauseButton.disabled = true;
+        overlayTitle.textContent = success ? "Bravo Mika !" : "Une autre tentative ?";
+        overlayMessage.textContent = success
+          ? `Tu as retrouvé ${score / 100} champignon${score === 100 ? "" : "s"} de Yann !`
+          : `Score : ${score}. Repars chercher les champignons de Yann !`;
+        startButton.textContent = "Rejouer";
+        overlay.hidden = false;
+        draw();
+      }
+
+      function startGame() {
+        if (won || lives <= 0) resetGame();
+        overlay.hidden = true;
+        running = true;
+        paused = false;
+        pauseButton.disabled = false;
+        pauseButton.textContent = "Pause";
+        lastTime = performance.now();
+        cancelAnimationFrame(frameId);
+        frameId = requestAnimationFrame(loop);
+      }
+
+      function overlaps(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      }
+
+      function isOnGround(x) {
+        return ground.some(section => x + PLAYER_WIDTH > section.x && x < section.x + section.w);
+      }
+
+      function update(delta) {
+        const left = keys.has("ArrowLeft") || keys.has("a") || keys.has("A") || touchActions.has("left");
+        const right = keys.has("ArrowRight") || keys.has("d") || keys.has("D") || touchActions.has("right");
+        player.vx = (right ? 245 : 0) - (left ? 245 : 0);
+        player.x = Math.max(0, Math.min(WORLD_WIDTH - PLAYER_WIDTH, player.x + player.vx * delta));
+
+        const previousBottom = player.y + PLAYER_HEIGHT;
+        player.vy = Math.min(player.vy + 1450 * delta, 900);
+        player.y += player.vy * delta;
+        player.onGround = false;
+
+        const surfaces = platforms.concat(ground.map(section => ({ ...section, y: FLOOR_Y, h: 12 })));
+        for (const surface of surfaces) {
+          if (player.vy < 0 || previousBottom > surface.y + 10) continue;
+          if (player.x + PLAYER_WIDTH > surface.x && player.x < surface.x + surface.w && player.y + PLAYER_HEIGHT >= surface.y) {
+            player.y = surface.y - PLAYER_HEIGHT;
+            player.vy = 0;
+            player.onGround = true;
+          }
+        }
+        if (jumpQueued && player.onGround) {
+          player.vy = -560;
+          player.onGround = false;
+        }
+        jumpQueued = false;
+
+        if (player.y > VIEW_HEIGHT + 35) {
+          lives--;
+          if (lives <= 0) {
+            updateHud();
+            finishGame(false);
+            return;
+          }
+          player.x = Math.max(75, player.x - 280);
+          player.y = FLOOR_Y - PLAYER_HEIGHT;
+          player.vy = 0;
+          player.onGround = isOnGround(player.x);
+        }
+
+        const playerBox = { x: player.x, y: player.y, w: PLAYER_WIDTH, h: PLAYER_HEIGHT };
+        mushrooms.forEach(item => {
+          if (item.collected) return;
+          const surface = item.on === 0 ? FLOOR_Y : platforms[item.on - 1].y;
+          if (overlaps(playerBox, { x: item.x + 5, y: surface - 43, w: 34, h: 42 })) {
+            item.collected = true;
+            score += 100;
+            updateHud();
+          }
+        });
+
+        cameraX = Math.max(0, Math.min(WORLD_WIDTH - VIEW_WIDTH, player.x - VIEW_WIDTH * .34));
+        if (player.x + PLAYER_WIDTH >= WORLD_WIDTH - 100) finishGame(true);
+      }
+
+      function loop(now) {
+        if (!running || paused) return;
+        const delta = Math.min((now - lastTime) / 1000, .035);
+        lastTime = now;
+        update(delta);
+        draw();
+        if (running) frameId = requestAnimationFrame(loop);
+      }
+
+      function setAction(action, active) {
+        if (active) {
+          touchActions.add(action);
+          if (action === "jump") jumpQueued = true;
+        } else {
+          touchActions.delete(action);
+        }
+      }
+
+      document.querySelectorAll("[data-action]").forEach(button => {
+        const action = button.dataset.action;
+        button.addEventListener("pointerdown", event => {
+          event.preventDefault();
+          button.setPointerCapture(event.pointerId);
+          setAction(action, true);
+        });
+        button.addEventListener("pointerup", () => setAction(action, false));
+        button.addEventListener("pointercancel", () => setAction(action, false));
+        button.addEventListener("lostpointercapture", () => setAction(action, false));
+      });
+
+      window.addEventListener("keydown", event => {
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", " "].includes(event.key)) event.preventDefault();
+        if (["ArrowUp", " ", "w", "W"].includes(event.key) && !event.repeat) jumpQueued = true;
+        keys.add(event.key);
+      });
+      window.addEventListener("keyup", event => keys.delete(event.key));
+
+      startButton.addEventListener("click", startGame);
+      document.getElementById("restart").addEventListener("click", () => {
+        resetGame();
+        startGame();
+      });
+      pauseButton.addEventListener("click", () => {
+        if (!running && !paused) return;
+        paused = !paused;
+        pauseButton.textContent = paused ? "Reprendre" : "Pause";
+        if (paused) {
+          cancelAnimationFrame(frameId);
+          overlayTitle.textContent = "Pause";
+          overlayMessage.textContent = "Prends ton temps, Mika !";
+          startButton.textContent = "Reprendre";
+          overlay.hidden = false;
+        } else {
+          overlay.hidden = true;
+          lastTime = performance.now();
+          frameId = requestAnimationFrame(loop);
+        }
+      });
+      window.addEventListener("resize", fitCanvas);
+      atlas.addEventListener("load", () => {
+        portraitsReady = true;
+        draw();
+      });
+      atlas.addEventListener("error", () => {
+        portraitError.hidden = false;
+        draw();
+      });
+      atlas.src = "crew-portraits.png";
+      fitCanvas();
+      updateHud();
+    })();
+  </script>
+</body>
+</html>
