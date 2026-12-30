@@ -55,7 +55,7 @@
       display: grid;
       align-content: center;
       justify-items: center;
-      gap: 26px;
+      gap: 24px;
       padding: max(42px, env(safe-area-inset-top)) 24px max(34px, env(safe-area-inset-bottom));
       overflow: hidden;
       text-align: center;
@@ -159,18 +159,18 @@
     .stats span { display: grid; gap: 4px; }
     .stats strong { color: #a4efff; font-size: 17px; }
 
-    .actions {
-      width: min(100%, 330px);
-      display: grid;
-      gap: 12px;
-    }
-
     .choose-label {
-      margin: -8px 0 -16px;
+      margin: -4px 0 -12px;
       color: #a4efff;
       font: 800 11px/1.5 "Courier New", monospace;
       letter-spacing: .16em;
       text-transform: uppercase;
+    }
+
+    .actions {
+      width: min(100%, 330px);
+      display: grid;
+      gap: 12px;
     }
 
     .button {
@@ -242,13 +242,14 @@
     <p class="subtitle">Treize visages, une escadrille et toute une galaxie à défendre.<br>La mission commence ici.</p>
     <div class="stats" aria-label="Résumé de la mission">
       <span><strong>13</strong>Pilotes</span>
-      <span><strong>3</strong>Vies</span>
+      <span><strong>3</strong>Jeux</span>
       <span><strong>∞</strong>Étoiles</span>
     </div>
     <p class="choose-label">Quel jeu veux-tu lancer ?</p>
     <nav class="actions" aria-label="Choix du jeu">
       <a class="button" href="jeu-galaxian.html">GALAXIAN BTS</a>
       <a class="button secondary" href="jeu-memory.html">MEMORY BTS</a>
+      <a class="button" href="jeu-tetris.html">TETRIS BTS</a>
     </nav>
     <a class="crew-link" href="galaxian-equipage.html">Découvrir l’équipage</a>
     <p class="signature">Une aventure arcade inspirée de la Chartreuse</p>
