@@ -38,15 +38,16 @@
     .cabinet {
       position: relative;
       width: min(100vw, 56.25vh);
-      height: min(100dvh, 177.78vw);
-      height: min(100vh, 177.78vw);
+      height: min(calc(100dvh - max(1cm, env(safe-area-inset-bottom))), 177.78vw);
+      height: min(calc(100vh - max(1cm, env(safe-area-inset-bottom))), 177.78vw);
+      margin-bottom: max(1cm, env(safe-area-inset-bottom));
       overflow: hidden;
       background: #080d20;
       box-shadow: 0 0 70px rgba(44, 99, 255, .13);
     }
 
     @supports (height: 100dvh) {
-      .cabinet { height: min(100dvh, 177.78vw); }
+      .cabinet { height: min(calc(100dvh - max(1cm, env(safe-area-inset-bottom))), 177.78vw); }
     }
 
     canvas {
@@ -164,7 +165,7 @@
     .game-switch {
       position: absolute;
       z-index: 3;
-      bottom: max(26px, env(safe-area-inset-bottom));
+      bottom: 0;
       left: max(14px, env(safe-area-inset-left));
       max-width: calc(100% - 110px);
       padding: 11px 12px;
@@ -189,7 +190,7 @@
       position: absolute;
       z-index: 1;
       right: max(22px, env(safe-area-inset-right));
-      bottom: max(26px, env(safe-area-inset-bottom));
+      bottom: 0;
       width: 76px;
       height: 76px;
       border: 1px solid rgba(115, 218, 255, .52);
